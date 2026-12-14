@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import './i18n';
+import { isPasswordRecovery } from './lib/supabase';
 
 const SignIn = lazy(() => import('./pages/SignIn'));
 const SignUp = lazy(() => import('./pages/SignUp'));
@@ -36,10 +37,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
-    const queryRecovery = new URLSearchParams(window.location.search).has('password-recovery');
-    const hashRecovery = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('type') === 'recovery';
-    const isPasswordRecovery = queryRecovery || hashRecovery;
-
     // Implicit recovery links place Auth tokens in the hash, which conflicts
     // with HashRouter. Render the reset screen before the router consumes it.
     if (isPasswordRecovery) {
@@ -57,7 +54,7 @@ function App() {
             <AuthProvider>
                 <Suspense fallback={<AppLoading />}>
                     <Routes>
-                        <Route path="/" element={isPasswordRecovery ? <ResetPassword /> : <SignIn />} />
+                        <Route path="/" element={<SignIn />} />
                         <Route path="/signup" element={<SignUp />} />
                         <Route path="/reset-password" element={<ResetPassword />} />
                         <Route

@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-    "test": "node --test src/utils/reportPermissions.test.ts",
+    "test": "node --test src/utils/reportPermissions.test.ts scripts/passwordRecovery.test.mjs",
     "preview": "vite preview",
     "supabase:smoke": "node test_api.cjs",
     "supabase:import:check": "node scripts/import-supabase.mjs --dry-run",

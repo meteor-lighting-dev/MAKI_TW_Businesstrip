@@ -1,8 +1,10 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import { isPasswordRecovery, supabase } from '../lib/supabase';
 
 export default function ResetPassword() {
+    const { user, isLoading } = useAuth();
     const { t } = useTranslation();
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
@@ -60,7 +62,7 @@ export default function ResetPassword() {
         }
     };
 
-    if (checkingSession) {
+    if (checkingSession || isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
                 <div className="w-full max-w-md rounded-xl bg-white p-8 text-center shadow">
@@ -70,7 +72,7 @@ export default function ResetPassword() {
         );
     }
 
-    if (!hasSession) {
+    if (!message && (!hasSession || (!isPasswordRecovery && !user?.mustResetPassword))) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
                 <div className="w-full max-w-md rounded-xl bg-white p-8 shadow space-y-4">
@@ -119,7 +121,7 @@ export default function ResetPassword() {
                 {message && <div className="text-sm text-green-600">{message}</div>}
                 <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || Boolean(message)}
                     className="w-full rounded bg-indigo-600 p-3 font-medium text-white disabled:opacity-50"
                 >
                     {loading ? t('processing') : t('update_password')}
