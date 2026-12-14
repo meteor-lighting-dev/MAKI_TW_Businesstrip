@@ -18,8 +18,6 @@ export default function SignIn() {
 
     const [isForgotPassword, setIsForgotPassword] = useState(false);
     const [resetIdentifier, setResetIdentifier] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -39,26 +37,16 @@ export default function SignIn() {
         e.preventDefault();
         setError('');
         setSuccessMsg('');
-        if (newPassword.length < 8) {
-            setError(t('password_min_length'));
-            return;
-        }
-        if (newPassword !== confirmPassword) {
-            setError(t('password_mismatch'));
-            return;
-        }
         setLoading(true);
         try {
             const res = await sendRequest('forgotPassword', {
                 identifier: resetIdentifier,
-                newPassword,
             });
             if (res.status === 'success') {
-                setUsername(resetIdentifier);
+                setUsername(resetIdentifier.trim());
+                setPassword('');
                 setIsForgotPassword(false);
-                setSuccessMsg(t('password_reset_complete'));
-                setNewPassword('');
-                setConfirmPassword('');
+                setSuccessMsg(t('reset_email_sent'));
             } else {
                 setError(res.message || t('error'));
             }
@@ -88,47 +76,17 @@ export default function SignIn() {
                         </p>
                         <div className="rounded-md shadow-sm space-y-3">
                             <div>
-                                <label htmlFor="reset-identifier" className="sr-only">{t('username')}</label>
+                                <label htmlFor="reset-identifier" className="sr-only">{t('email')}</label>
                                 <input
                                     id="reset-identifier"
                                     name="identifier"
-                                    type="text"
+                                    type="email"
                                     required
-                                    autoComplete="username"
+                                    autoComplete="email"
                                     className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                    placeholder={t('username')}
+                                    placeholder={t('email')}
                                     value={resetIdentifier}
                                     onChange={(e) => setResetIdentifier(e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="reset-password" className="sr-only">{t('new_password')}</label>
-                                <input
-                                    id="reset-password"
-                                    name="new-password"
-                                    type="password"
-                                    required
-                                    minLength={8}
-                                    autoComplete="new-password"
-                                    className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                    placeholder={t('new_password')}
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="confirm-password" className="sr-only">{t('confirm_new_password')}</label>
-                                <input
-                                    id="confirm-password"
-                                    name="confirm-password"
-                                    type="password"
-                                    required
-                                    minLength={8}
-                                    autoComplete="new-password"
-                                    className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                    placeholder={t('confirm_new_password')}
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
                                 />
                             </div>
                         </div>

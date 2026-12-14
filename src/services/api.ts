@@ -273,29 +273,14 @@ async function signUp({ username, password, email }: { username: string; passwor
     return { status: 'success' as const, userId: data.user?.id, message: 'Account created. Check your email if confirmation is required.' };
 }
 
-async function forgotPassword({ identifier, newPassword }: { identifier: string; newPassword: string }) {
-    const { data, error } = await supabase.functions.invoke('password-setup', {
-        body: {
-            action: 'reset',
-            identifier: identifier.trim(),
-            password: newPassword,
-        },
+async function forgotPassword({ identifier }: { identifier: string }) {
+    const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin);
+    redirectTo.searchParams.set('password-recovery', '1');
+    const { error } = await supabase.auth.resetPasswordForEmail(identifier.trim(), {
+        redirectTo: redirectTo.href,
     });
-    if (error) {
-        let message = data?.message || error.message;
-        const response = (error as { context?: Response }).context;
-        if (response) {
-            try {
-                const body = await response.clone().json() as { message?: string };
-                message = body.message || message;
-            } catch {
-                // Keep the SDK error when the function response is not JSON.
-            }
-        }
-        throw new Error(message);
-    }
-    if (data?.status !== 'success') throw new Error(data?.message || 'Unable to reset password');
-    return { status: 'success' as const, message: data.message as string };
+    if (error) throw error;
+    return { status: 'success' as const };
 }
 
 async function changePassword({ oldPassword, newPassword }: { oldPassword: string; newPassword: string }) {

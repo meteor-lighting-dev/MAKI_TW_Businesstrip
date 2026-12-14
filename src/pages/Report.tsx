@@ -45,25 +45,6 @@ interface ReportData {
     };
 }
 
-const REPORT_CACHE_PREFIX = 'report-workspace-cache:';
-
-function readReportCache(reportId: string): ReportData | null {
-    try {
-        const cached = sessionStorage.getItem(`${REPORT_CACHE_PREFIX}${reportId}`);
-        return cached ? JSON.parse(cached) as ReportData : null;
-    } catch {
-        return null;
-    }
-}
-
-function writeReportCache(reportId: string, data: ReportData) {
-    try {
-        sessionStorage.setItem(`${REPORT_CACHE_PREFIX}${reportId}`, JSON.stringify(data));
-    } catch {
-        // A full or unavailable session storage should not block report usage.
-    }
-}
-
 export default function Report() {
     const { user } = useAuth();
     const { t } = useTranslation();
@@ -80,6 +61,7 @@ export default function Report() {
     const [reportId, setReportId] = useState<string>('');
     const [reportData, setReportData] = useState<ReportData | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [loadingCount, setLoadingCount] = useState(0);
     const [localReportName, setLocalReportName] = useState('');
     const [editingItems, setEditingItems] = useState<{ [category: string]: any }>({});
@@ -102,10 +84,11 @@ export default function Report() {
             if (res.status === 'success') {
                 setReportData(res.data);
                 setLocalReportName(res.data.header['報告名稱'] || '');
-                writeReportCache(id, res.data);
+                setLoadError('');
             }
         } catch (error) {
-            console.error(error);
+            setReportData(null);
+            setLoadError(error instanceof Error ? error.message : String(error));
         }
     }, [user?.id]);
 
@@ -190,13 +173,6 @@ export default function Report() {
             if (activeReportId) {
                 setReportId(activeReportId);
 
-                const cachedReport = readReportCache(activeReportId);
-                if (cachedReport) {
-                    setReportData(cachedReport);
-                    setLocalReportName(cachedReport.header['報告名稱'] || '');
-                    setLoading(false);
-                }
-
                 await fetchReportData(activeReportId, true);
             }
 
@@ -228,9 +204,9 @@ export default function Report() {
                     }
                 };
                 setReportData(updatedReportData);
-                writeReportCache(reportId, updatedReportData);
             } catch (e) {
-                console.error(e);
+                setLocalReportName(reportData.header['報告名稱'] || '');
+                alert(t('save_failed_retry') + '\n' + (e instanceof Error ? e.message : String(e)));
             } finally {
                 handleLoadingChange(false);
             }
@@ -262,6 +238,20 @@ export default function Report() {
                     </div>
                 </div>
             </div>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <main className="mx-auto max-w-xl space-y-4 p-8">
+                <p role="alert" className="text-red-700">{t('report_load_failed')} {loadError}</p>
+                <button className="rounded bg-indigo-600 px-4 py-2 text-white" onClick={loadReport}>
+                    {t('retry')}
+                </button>
+                <button className="ml-4 text-indigo-700" onClick={() => navigate('/dashboard')}>
+                    {t('back_to_dashboard')}
+                </button>
+            </main>
         );
     }
 
